@@ -1,0 +1,11 @@
+{
+  "name": "pantry-contract",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/pantry-contract/src",
+  "projectType": "library",
+  "tags": ["app:pantry", "type:contract"],
+  "targets": {
+    "typecheck": { "command": "tsc -p libs/pantry-contract/tsconfig.json" },
+    "test": { "command": "vitest run --root libs/pantry-contract --passWithNoTests" }
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "name": "the-rebuild",
+  "version": "0.0.0",
+  "private": true,
+  "license": "UNLICENSED",
+  "engines": {
+    "node": "^24.15.0"
+  },
+  "scripts": {},
+  "dependencies": {
+    "@angular/common": "22.3.4",
+    "@angular/compiler": "22.3.4",
+    "@angular/core": "22.3.4",
+    "@angular/forms": "22.3.4",
+    "@angular/platform-browser": "22.3.4",
+    "@angular/router": "22.3.4",
+    "rxjs": "7.8.2",
+    "tslib": "2.9.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@angular/build": "22.3.2",
+    "@angular/cli": "22.3.2",
+    "@angular/compiler-cli": "22.3.4",
+    "@axe-core/playwright": "4.14.1",
+    "@cloudflare/vitest-plugin": "1.13.2",
+    "@cloudflare/workers-types": "5.20261217.1",
+    "@nx/angular": "24.2.1",
+    "@nx/eslint": "24.2.1",
+    "@nx/eslint-plugin": "24.2.1",
+    "@nx/js": "24.2.1",
+    "@nx/playwright": "24.2.1",
+    "@nx/vitest": "24.2.1",
+    "@playwright/test": "1.65.1",
+    "angular-eslint": "22.9.0",
+    "eslint": "10.17.0",
+    "fast-check": "5.0.1",
+    "nx": "24.2.1",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.77.0",
+    "vitest": "4.1.12",
+    "wrangler": "4.177.0"
+  }
+}
