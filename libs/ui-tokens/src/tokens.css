@@ -1,0 +1,143 @@
+/* Design tokens for The Rebuild's apps: a copy of the colors, type and shape of andrenewman.com.
+   Where each value comes from, and what differs from the site: ../SOURCE.md.
+
+   Two palettes. Day is the light one and Night the dark one. An app starts from the system setting; a theme
+   switch sets data-theme="day" or data-theme="night" on <html> and wins over the system.
+
+   Night's values appear twice (system setting, explicit choice) because plain CSS cannot share a block between
+   a media query and a selector. tokens.test.ts fails if the two copies differ. Keep each block between its
+   markers and use plain #hex or rgb(r g b / a) values so the test can read them. */
+
+/* palette:day */
+:root,
+:root[data-theme='day'] {
+  --bg: #f6f4ee;
+  --bg-2: #efece3;
+  --surface: #ffffff;
+  --surface-2: #ece9e0;
+  --text: #15201b;
+  --muted: #4a5550;
+  --line: #d8d3c6;
+  --control: #7a7f74;
+  --accent: #1e56a0;
+  --accent-fill: #1e56a0;
+  --accent-line: #1e56a0;
+  --on-accent: #ffffff;
+  --signal: #922a19;
+  --on-signal: #ffffff;
+  --focus: #1e56a0;
+  --shadow: 0 10px 34px -14px rgb(20 40 30 / 0.22);
+  color-scheme: light;
+}
+/* /palette */
+
+@media (prefers-color-scheme: dark) {
+  /* palette:night-system */
+  :root:not([data-theme]) {
+    --bg: #121d19;
+    --bg-2: #16231e;
+    --surface: #1a2822;
+    --surface-2: #22332c;
+    --text: #f3efe4;
+    --muted: #b4c1b9;
+    --line: #2c4038;
+    --control: #6f857a;
+    --accent: #f2d06b;
+    --accent-fill: #f2d06b;
+    --accent-line: #f2d06b;
+    --on-accent: #1a1608;
+    --signal: #ff9478;
+    --on-signal: #2a0d05;
+    --focus: #8fd3ff;
+    --shadow: 0 10px 40px -12px rgb(0 0 0 / 0.6);
+    color-scheme: dark;
+  }
+  /* /palette */
+}
+
+/* palette:night */
+:root[data-theme='night'] {
+  --bg: #121d19;
+  --bg-2: #16231e;
+  --surface: #1a2822;
+  --surface-2: #22332c;
+  --text: #f3efe4;
+  --muted: #b4c1b9;
+  --line: #2c4038;
+  --control: #6f857a;
+  --accent: #f2d06b;
+  --accent-fill: #f2d06b;
+  --accent-line: #f2d06b;
+  --on-accent: #1a1608;
+  --signal: #ff9478;
+  --on-signal: #2a0d05;
+  --focus: #8fd3ff;
+  --shadow: 0 10px 40px -12px rgb(0 0 0 / 0.6);
+  color-scheme: dark;
+}
+/* /palette */
+
+/* More contrast: when the system asks for it, every text pair reaches 7:1 (WCAG 1.4.6) and hairlines take the
+   control border's color. Only the tokens that fall short of that change. A Night block
+   names every token a Day block names, because Day's plain :root rule also matches a Night page. */
+@media (prefers-contrast: more) {
+  /* more:day */
+  :root,
+  :root[data-theme='day'] {
+    --muted: #3f4945;
+    --line: #7a7f74;
+    --accent: #17467f;
+    --signal: #822313;
+  }
+  /* /more */
+  @media (prefers-color-scheme: dark) {
+    /* more:night-system */
+    :root:not([data-theme]) {
+      --muted: #c6d0ca;
+      --line: #6f857a;
+      --accent: #f2d06b;
+      --signal: #ffaa94;
+    }
+    /* /more */
+  }
+  /* more:night */
+  :root[data-theme='night'] {
+    --muted: #c6d0ca;
+    --line: #6f857a;
+    --accent: #f2d06b;
+    --signal: #ffaa94;
+  }
+  /* /more */
+}
+
+:root {
+  /* Type. The fallback faces are declared in fonts.css. */
+  --display: 'Piazzolla Variable', 'Piazzolla Fallback', 'Piazzolla Fallback Android', Georgia, 'Times New Roman', serif;
+  --font: 'Inter Variable', 'Inter Fallback', 'Inter Fallback Android', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --mono: 'JetBrains Mono Variable', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  /* About 66 characters a line in Inter: a ch is the width of "0", wider than the average letter. */
+  --measure: 52ch;
+  --step--2: 0.8rem;      /* small labels, badges */
+  --step--1: 0.875rem;    /* controls, captions, notes */
+  --step-0: 0.95rem;      /* compact text */
+  --step-1: 1.0625rem;    /* body */
+  --step-2: 1.15rem;      /* intros and small headings */
+  --step-3: 1.45rem;      /* card and sub-section headings */
+  --step-4: clamp(1.5rem, 3.6vw, 2.3rem);  /* section headings */
+  --step-5: clamp(2rem, 4.5vw, 3rem);      /* page titles */
+
+  /* Shape and motion. */
+  --radius: 1rem;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --dur: 0.6s;
+
+  /* New here, not copied: the site writes its gaps as plain rem values and has no spacing or size tokens. */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --target: 2.75rem;      /* smallest height and width of anything pressed: 44px */
+}

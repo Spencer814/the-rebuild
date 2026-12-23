@@ -29,6 +29,6 @@ Six small apps that redo ideas from 2015 to 2017 with today's practice: tests th
 
 ## Versions
 
-Node 24.18.0 (`.nvmrc`). Package versions are pinned in `package.json`; `docs/versions.md` says why two of them are not the newest.
+Node 24.18.0 (`.nvmrc`). Package versions are pinned in `package.json`; `docs/versions.md` gives the reason for each pin.
 
 Nothing is installed yet. Commands are added here when they exist and have been run.
