@@ -6,7 +6,13 @@
   "engines": {
     "node": "^24.15.0"
   },
-  "scripts": {},
+  "scripts": {
+    "lint": "nx run-many -t lint --parallel=1",
+    "typecheck": "nx run-many -t typecheck --parallel=1",
+    "test": "nx run-many -t test --parallel=2 --maxWorkers=6",
+    "build": "nx run-many -t build --parallel=1",
+    "gate": "npm run lint && npm run typecheck && npm run test && npm run build"
+  },
   "dependencies": {
     "@angular/common": "22.3.4",
     "@angular/compiler": "22.3.4",
@@ -25,6 +31,7 @@
     "@axe-core/playwright": "4.14.1",
     "@cloudflare/vitest-plugin": "1.13.2",
     "@cloudflare/workers-types": "5.20261217.1",
+    "@eslint/js": "^10.0.1",
     "@nx/angular": "24.2.1",
     "@nx/eslint": "24.2.1",
     "@nx/eslint-plugin": "24.2.1",
@@ -36,6 +43,7 @@
     "eslint": "10.17.0",
     "fast-check": "5.0.1",
     "nx": "24.2.1",
+    "playwright-core": "1.65.1",
     "typescript": "6.0.3",
     "typescript-eslint": "8.77.0",
     "vitest": "4.1.12",
