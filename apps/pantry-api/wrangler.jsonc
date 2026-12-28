@@ -1,0 +1,30 @@
+{
+  // Pantry's Worker. Static files are served by the platform for free; only /api/* runs this code.
+  "name": "pantry",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "../../dist/apps/pantry",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "pantry",
+      // Andre creates the database and pastes its id here (see the Pantry spec, section 12). This zero id is only a placeholder.
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ],
+  // Per address, per minute. Whether the Free plan offers this binding is unproven; the code runs without it.
+  "ratelimits": [
+    { "name": "NEW_LIST_LIMIT", "namespace_id": "1001", "simple": { "limit": 5, "period": 60 } },
+    { "name": "CHANGE_LIMIT", "namespace_id": "1002", "simple": { "limit": 60, "period": 60 } },
+    { "name": "READ_LIMIT", "namespace_id": "1003", "simple": { "limit": 120, "period": 60 } }
+  ],
+  "triggers": { "crons": ["17 3 * * *"] },
+  // Request logging is off: list ids are in the request address. The Worker writes its own line per request
+  // (route pattern, status, error code and error type only), so a fault in public leaves a trace.
+  "observability": { "enabled": true, "logs": { "enabled": true, "invocation_logs": false } }
+}

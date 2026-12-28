@@ -1,0 +1,7 @@
+{
+  // Used only by the tests: the Worker and a local database, nothing else.
+  "name": "pantry-test",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "d1_databases": [{ "binding": "DB", "database_name": "pantry-test", "database_id": "00000000-0000-0000-0000-000000000001" }]
+}

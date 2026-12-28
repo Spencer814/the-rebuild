@@ -1,0 +1,12 @@
+{
+  "name": "pantry-api",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "apps/pantry-api/src",
+  "projectType": "application",
+  "tags": ["app:pantry", "type:worker"],
+  "targets": {
+    "typecheck": { "command": "tsc -p apps/pantry-api/tsconfig.json" },
+    "test": { "command": "vitest run --root apps/pantry-api" },
+    "lint": { "command": "eslint apps/pantry-api" }
+  }
+}
