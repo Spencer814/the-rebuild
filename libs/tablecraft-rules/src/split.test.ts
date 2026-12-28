@@ -329,20 +329,27 @@ describe('computeBill, by item', () => {
     tip: { kind: 'percent', rate: v.tipRate, of: v.of },
   });
 
+  // The checks below are the same as expect(got).toBe(want), written as plain comparisons. A case holds up to 20
+  // people with five checks each, so 10,000 cases make up to about a million of them. With expect() this test took
+  // 6.6 s on GitHub's runner (limit 5 s); the other properties over the same generator took 0.8 to 1.4 s there.
+  const same = (what: string, got: unknown, want: unknown): void => {
+    if (!Object.is(got, want)) throw new Error(`${what}: got ${String(got)}, wanted ${String(want)}`);
+  };
+
   it('for any bill: every row and every column adds up, to the cent', async () => {
     await fc.assert(
       fc.property(itemsArb, (v) => {
         const out = bill(itemsInput(v));
         const column = (pick: (share: Bill['shares'][number]) => number | null) => total(out.shares.map((share) => pick(share) ?? 0));
-        expect(column((share) => share.items)).toBe(out.subtotal);
-        expect(column((share) => share.tax)).toBe(out.tax);
-        expect(column((share) => share.tip)).toBe(out.tip);
-        expect(column((share) => share.total)).toBe(out.total);
-        expect(out.subtotal + out.tax + out.tip).toBe(out.total);
+        same('the items column', column((share) => share.items), out.subtotal);
+        same('the tax column', column((share) => share.tax), out.tax);
+        same('the tip column', column((share) => share.tip), out.tip);
+        same('the total column', column((share) => share.total), out.total);
+        same('subtotal, tax and tip against the total', out.subtotal + out.tax + out.tip, out.total);
         for (const share of out.shares) {
-          expect((share.items ?? 0) + (share.tax ?? 0) + (share.tip ?? 0)).toBe(share.total);
+          same('a row against its total', (share.items ?? 0) + (share.tax ?? 0) + (share.tip ?? 0), share.total);
           for (const part of [share.items, share.tax, share.tip, share.total]) {
-            expect(Number.isSafeInteger(part) && (part ?? 0) >= 0).toBe(true);
+            same('a part is a whole number of cents and not negative', Number.isSafeInteger(part) && (part ?? 0) >= 0, true);
           }
         }
       }),

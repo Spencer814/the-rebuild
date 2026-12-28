@@ -2,8 +2,7 @@
 // A fifth question (which pair of clubs first met earliest) is held back until its dates are confirmed.
 // Review days are set before the end of the 2026-27 season, when three of these answers could change.
 
-// Plain data: the schema and its types come later. Each address marked "to reopen" was read through a
-// summarizing fetch, so it is opened again before anything from it is printed as an exact quote.
+// Plain data. A draft schema for it is in question-set.draft.ts.
 
 export const SOCCER = {
   id: 'soccer',
@@ -21,7 +20,7 @@ export const SOCCER = {
       ],
       answerId: 'opt-barcelona',
       explanation: 'FC Barcelona calls “Més que un club” its slogan.',
-      sources: [{ label: 'FC Barcelona', url: 'https://www.fcbarcelona.com/en/news/723765/50-years-of-more-than-a-club' }], // to reopen
+      sources: [{ label: 'FC Barcelona', url: 'https://www.fcbarcelona.com/en/news/723765/50-years-of-more-than-a-club' }],
     },
     {
       id: 'q-ucl-most-titles',
@@ -34,7 +33,7 @@ export const SOCCER = {
       ],
       answerId: 'opt-real-madrid',
       explanation: 'Real Madrid has won it 15 times, as of 23 December 2026. AC Milan has 7; Bayern München and Liverpool have 6 each.',
-      sources: [{ label: 'UEFA', url: 'https://www.uefa.com/uefachampionsleague/history/winners/' }], // to reopen
+      sources: [{ label: 'UEFA', url: 'https://www.uefa.com/uefachampionsleague/history/winners/' }],
       reviewBy: '2027-05-01',
     },
     {
@@ -48,7 +47,7 @@ export const SOCCER = {
       ],
       answerId: 'opt-ferguson',
       explanation: 'Sir Alex Ferguson won 13, as of 23 December 2026. Arsène Wenger and José Mourinho won 3 each, and Kenny Dalglish 1.',
-      sources: [{ label: 'Premier League', url: 'https://www.premierleague.com/en/news/4660971/every-premier-league-title-winning-manager-in-history' }], // to reopen
+      sources: [{ label: 'Premier League', url: 'https://www.premierleague.com/en/news/4660971/every-premier-league-title-winning-manager-in-history' }],
       reviewBy: '2027-05-01',
     },
     {
@@ -63,8 +62,8 @@ export const SOCCER = {
       answerId: 'opt-arsenal',
       explanation: 'Arsenal has been champion 14 times, as of 23 December 2026. Chelsea has 6 titles, Tottenham Hotspur 2 and West Ham United none.',
       sources: [
-        { label: 'Premier League', url: 'https://www.premierleague.com/en/news/4662306/arsenal-win-2025-26-premier-league-title-ending-22-year-wait-to-be-crowned-champions-again' }, // to reopen
-        { label: 'Wikipedia: List of English football champions', url: 'https://en.wikipedia.org/wiki/List_of_English_football_champions' }, // to reopen
+        { label: 'Premier League', url: 'https://www.premierleague.com/en/news/4662306/arsenal-win-2025-26-premier-league-title-ending-22-year-wait-to-be-crowned-champions-again' },
+        { label: 'Wikipedia: List of English football champions', url: 'https://en.wikipedia.org/wiki/List_of_English_football_champions' },
       ],
       reviewBy: '2027-05-01',
     },
