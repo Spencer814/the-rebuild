@@ -1,0 +1,20 @@
+{
+  // Browser tests only: the built page, the Worker and a local database. No rate limits, so the
+  // tests can make as many lists as they need; the limits have their own tests in pantry-api.
+  "name": "pantry-e2e",
+  "main": "../../pantry-api/src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "../../../dist/apps/pantry",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "pantry-e2e",
+      "database_id": "00000000-0000-0000-0000-000000000002",
+      "migrations_dir": "../../pantry-api/migrations"
+    }
+  ]
+}

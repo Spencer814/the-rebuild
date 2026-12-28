@@ -2,7 +2,7 @@ import {
   afterNextRender, ChangeDetectionStrategy, Component, computed, ElementRef, inject, Injector, input, output, signal,
 } from '@angular/core';
 import { clean, LIMITS, textLength, type Category, type Item } from '@rebuild/pantry-contract';
-import { errorText, NO_CATEGORY, type FailureCode } from '../core/wording';
+import { errorText, fieldAtFault, NO_CATEGORY, type FailureCode } from '../core/wording';
 
 export interface ItemEdit {
   name: string;
@@ -56,7 +56,8 @@ export interface ItemEdit {
           <label [for]="fieldId('name')">Name</label>
           <input
             #name type="text" [id]="fieldId('name')" [value]="item().name" autocomplete="off"
-            [attr.aria-invalid]="error() ? 'true' : null" [attr.aria-describedby]="error() ? fieldId('error') : null"
+            [attr.aria-invalid]="fault() === 'name' ? 'true' : null"
+            [attr.aria-describedby]="error() && fault() !== 'note' ? fieldId('error') : null"
           />
           @if (error(); as message) {
             <p class="error" [id]="fieldId('error')">{{ message }}</p>
@@ -64,7 +65,11 @@ export interface ItemEdit {
         </div>
         <div class="field">
           <label [for]="fieldId('note')">Note <span class="hint">(optional)</span></label>
-          <input #note type="text" [id]="fieldId('note')" [value]="item().note" autocomplete="off" />
+          <input
+            #note type="text" [id]="fieldId('note')" [value]="item().note" autocomplete="off"
+            [attr.aria-invalid]="fault() === 'note' ? 'true' : null"
+            [attr.aria-describedby]="fault() === 'note' ? fieldId('error') : null"
+          />
         </div>
         <div class="field">
           <label [for]="fieldId('category')">Category</label>
@@ -80,25 +85,6 @@ export interface ItemEdit {
           <button type="button" class="btn" (click)="cancelEdit()">Cancel</button>
         </div>
       </form>
-    }
-  `,
-  styles: `
-    :host { display: block; padding: var(--space-3) 0; border-bottom: 1px solid var(--line); }
-    .row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-2) var(--space-4); align-items: center; }
-    .tick { display: flex; align-items: center; gap: var(--space-3); min-height: var(--target); cursor: pointer; }
-    .tick input { flex: none; width: 1.5rem; height: 1.5rem; accent-color: var(--accent-fill); }
-    .name { overflow-wrap: anywhere; }
-    .name.done { text-decoration: line-through; color: var(--muted); }
-    .note { grid-column: 1; margin: 0 0 0 calc(1.5rem + var(--space-3)); color: var(--muted); font-size: var(--step--1); overflow-wrap: anywhere; }
-    .actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
-    .row .actions { grid-column: 2; grid-row: 1; }
-    .edit { display: grid; gap: var(--space-3); }
-    .field { display: grid; gap: var(--space-1); }
-    .hint { color: var(--muted); font-size: var(--step--1); }
-    .error { margin: 0; color: var(--signal); font-size: var(--step--1); }
-    @media (max-width: 34rem) {
-      .row { grid-template-columns: minmax(0, 1fr); }
-      .row .actions { grid-column: 1; grid-row: auto; }
     }
   `,
 })
@@ -118,8 +104,10 @@ export class ItemRowComponent {
   protected readonly noCategory = NO_CATEGORY;
   protected readonly editing = signal(false);
   private readonly localError = signal<FailureCode | null>(null);
+  private readonly code = computed(() => this.localError() ?? this.failure());
+  protected readonly fault = computed(() => fieldAtFault(this.code() ?? undefined));
   protected readonly error = computed(() => {
-    const code = this.localError() ?? this.failure();
+    const code = this.code();
     return code === null ? null : errorText(code);
   });
 
@@ -159,7 +147,7 @@ export class ItemRowComponent {
     else if (textLength(cleaned) > LIMITS.nameMax) problem = 'name_too_long';
     else if (textLength(clean(note)) > LIMITS.noteMax) problem = 'note_too_long';
     this.localError.set(problem);
-    if (problem !== null) return this.focus('input[type="text"]');
+    if (problem !== null) return this.focus(problem === 'note_too_long' ? `#${this.fieldId('note')}` : 'input[type="text"]');
     this.edited.emit({ name: cleaned, note: clean(note), categoryId: categoryId === '' ? null : categoryId });
   }
 }

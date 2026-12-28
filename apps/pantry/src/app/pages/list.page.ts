@@ -7,12 +7,14 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { clean, LIMITS, textLength, type Category, type Item } from '@rebuild/pantry-contract';
 import { linkFor, listIdFrom } from '../core/link';
 import { ListStore, type Outcome } from '../core/list-store';
+import { takeMark } from '../core/once';
 import { LOCAL_STORE, PANTRY_API } from '../core/providers';
 import { forget, remember } from '../core/recent';
-import { errorText, NO_CATEGORY, said, waitText, type FailureCode } from '../core/wording';
+import { errorText, fieldAtFault, NO_CATEGORY, said, waitText, type FailureCode } from '../core/wording';
 import { ConfirmDialogComponent } from '../ui/confirm-dialog.component';
 import { ItemRowComponent, type ItemEdit } from '../ui/item-row.component';
 import { StatusLineComponent } from '../ui/status-line.component';
+import { ThemeChoiceComponent } from '../ui/theme-choice.component';
 
 interface Question {
   heading: string;
@@ -24,7 +26,7 @@ interface Question {
 @Component({
   selector: 'pantry-list-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, ItemRowComponent, StatusLineComponent, ConfirmDialogComponent],
+  imports: [RouterLink, ItemRowComponent, StatusLineComponent, ConfirmDialogComponent, ThemeChoiceComponent],
   host: { '(window:focus)': 'refresh()', '(document:visibilitychange)': 'refresh()', '(focusout)': 'leftField()' },
   template: `
     <main class="page" #main>
@@ -77,15 +79,23 @@ interface Question {
                 <label for="add-name">Name</label>
                 <input
                   #addName id="add-name" type="text" autocomplete="off"
-                  [attr.aria-invalid]="addError() ? 'true' : null" [attr.aria-describedby]="addError() ? 'add-error' : null"
+                  [attr.aria-invalid]="addFault() === 'name' ? 'true' : null"
+                  [attr.aria-describedby]="addError() && addFault() !== 'note' ? 'add-error' : null"
                 />
-                @if (addError(); as message) {
+                @if (addFault() !== 'note' ? addError() : null; as message) {
                   <p class="error" id="add-error">{{ message }}</p>
                 }
               </div>
               <div class="field">
                 <label for="add-note">Note <span class="hint">(optional)</span></label>
-                <input #addNote id="add-note" type="text" autocomplete="off" />
+                <input
+                  #addNote id="add-note" type="text" autocomplete="off"
+                  [attr.aria-invalid]="addFault() === 'note' ? 'true' : null"
+                  [attr.aria-describedby]="addFault() === 'note' ? 'add-error' : null"
+                />
+                @if (addFault() === 'note' ? addError() : null; as message) {
+                  <p class="error" id="add-error">{{ message }}</p>
+                }
               </div>
               <div class="field">
                 <label for="add-category">Category</label>
@@ -144,7 +154,8 @@ interface Question {
                 <div class="field">
                   <label for="list-name">List name</label>
                   <input #listName id="list-name" type="text" autocomplete="off" [value]="view.list.name"
-                    [attr.aria-describedby]="settingsError() ? 'settings-error' : null" />
+                    [attr.aria-invalid]="settingsError()?.field === 'list' && settingsError()?.invalid ? 'true' : null"
+                    [attr.aria-describedby]="settingsError()?.field === 'list' ? 'settings-error' : null" />
                 </div>
                 <button type="submit" class="btn">Rename list</button>
               </form>
@@ -160,7 +171,8 @@ interface Question {
                       <div class="field">
                         <label [for]="'category-' + category.id">Category name</label>
                         <input #field [id]="'category-' + category.id" type="text" autocomplete="off" [value]="category.name"
-                          [attr.aria-describedby]="settingsError() ? 'settings-error' : null" />
+                          [attr.aria-invalid]="settingsError()?.field === category.id && settingsError()?.invalid ? 'true' : null"
+                          [attr.aria-describedby]="settingsError()?.field === category.id ? 'settings-error' : null" />
                       </div>
                       <button type="submit" class="btn btn-small">Rename<span class="sr-only"> {{ category.name }}</span></button>
                       <button type="button" class="btn btn-small" (click)="deleteCategory(category)">
@@ -174,12 +186,13 @@ interface Question {
                 <div class="field">
                   <label for="new-category">New category</label>
                   <input #newCategory id="new-category" type="text" autocomplete="off"
-                    [attr.aria-describedby]="settingsError() ? 'settings-error' : null" />
+                    [attr.aria-invalid]="settingsError()?.field === 'new' && settingsError()?.invalid ? 'true' : null"
+                    [attr.aria-describedby]="settingsError()?.field === 'new' ? 'settings-error' : null" />
                 </div>
                 <button type="submit" class="btn">Add category</button>
               </form>
-              @if (settingsError(); as message) {
-                <p class="error" id="settings-error">{{ message }}</p>
+              @if (settingsError(); as error) {
+                <p class="error" id="settings-error">{{ error.message }}</p>
               }
 
               <h3>Delete</h3>
@@ -193,30 +206,8 @@ interface Question {
       <pantry-confirm-dialog
         id="confirm" [heading]="question().heading" [body]="question().body" [confirmLabel]="question().confirmLabel"
       />
+      <pantry-theme-choice />
     </main>
-  `,
-  styles: `
-    .head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-3); }
-    h1 { overflow-wrap: anywhere; }
-    .key-note { padding: var(--space-4); border: 1px solid var(--accent-line); border-radius: var(--radius); background: var(--surface); max-width: var(--measure); }
-    .add { display: grid; gap: var(--space-3); grid-template-columns: repeat(3, minmax(0, 1fr)) auto; align-items: end; margin: var(--space-4) 0 var(--space-5); padding: var(--space-4); border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
-    .add h2 { grid-column: 1 / -1; font-size: var(--step-2); }
-    .field { display: grid; gap: var(--space-1); min-width: 0; }
-    .hint { color: var(--muted); font-size: var(--step--1); }
-    .error { margin: 0; color: var(--signal); font-size: var(--step--1); }
-    .group { margin-top: var(--space-5); }
-    .group h2 { font-size: var(--step-3); }
-    .items, .categories { list-style: none; margin: 0; padding: 0; }
-    .empty { color: var(--muted); }
-    .bulk { margin-top: var(--space-5); }
-    .settings { margin-top: var(--space-6); padding: var(--space-4); border: 1px solid var(--line); border-radius: var(--radius); }
-    .settings summary { min-height: var(--target); display: flex; align-items: center; cursor: pointer; font-weight: 600; }
-    .settings h3 { font-size: var(--step-2); margin: var(--space-5) 0 var(--space-2); }
-    .inline { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: end; margin: var(--space-3) 0; }
-    .inline .field { flex: 1 1 12rem; }
-    @media (max-width: 44rem) {
-      .add { grid-template-columns: minmax(0, 1fr); }
-    }
   `,
 })
 export class ListPage {
@@ -239,7 +230,9 @@ export class ListPage {
   /** True on the visit that made the list: the "only key" note is shown once. */
   protected readonly fresh = signal(false);
   protected readonly addError = signal<string | null>(null);
-  protected readonly settingsError = signal<string | null>(null);
+  protected readonly addFault = signal<'name' | 'note' | null>(null);
+  /** The settings field a change was sent from ('list', 'new' or a category's id) and why it was refused. */
+  protected readonly settingsError = signal<{ field: string; message: string; invalid: boolean } | null>(null);
   protected readonly rowFailure = signal<{ id: string; code: FailureCode } | null>(null);
   protected readonly question = signal<Question>({ heading: '', body: '', confirmLabel: '' });
 
@@ -252,7 +245,7 @@ export class ListPage {
       if (id === null) return this.store.set(null);
       const store = new ListStore(this.api, id);
       this.store.set(store);
-      this.fresh.set((globalThis.history?.state as { fresh?: unknown } | null)?.fresh === true);
+      this.fresh.set(takeMark('fresh'));
       void store.load().then(() => this.focusHeading());
     });
 
@@ -345,11 +338,14 @@ export class ListPage {
     const problem = this.check(name, note);
     if (problem !== null) {
       this.addError.set(errorText(problem));
-      return nameField.focus();
+      this.addFault.set(fieldAtFault(problem));
+      return (problem === 'note_too_long' ? noteField : nameField).focus();
     }
     const categoryId = this.addCategory()?.nativeElement.value || null;
     const outcome = await store.addItem(name, note, categoryId);
     this.addError.set(this.why(outcome));
+    const refused = outcome.failure;
+    this.addFault.set(fieldAtFault(refused?.fields['name'] ?? refused?.fields['note'] ?? refused?.code));
     if (outcome.ok) {
       nameField.value = '';
       noteField.value = '';
@@ -407,31 +403,34 @@ export class ListPage {
     if (sure) await store.removeTicked();
   }
 
-  /** Show a settings error and put focus on the field it is about. */
-  private settingsProblem(message: string | null, field: HTMLInputElement): void {
-    this.settingsError.set(message);
+  /** Show a settings error, or clear it. The field is marked invalid only for a fault in what was typed. */
+  private settingsProblem(key: string, code: FailureCode | undefined, message: string | null, field: HTMLInputElement): void {
+    this.settingsError.set(message === null ? null : { field: key, message, invalid: fieldAtFault(code) !== null });
     if (message !== null) field.focus();
+  }
+
+  private answered(key: string, outcome: Outcome | undefined, field: HTMLInputElement): void {
+    const failure = outcome?.failure;
+    const message = outcome === undefined ? null : this.why(outcome);
+    this.settingsProblem(key, failure?.fields['name'] ?? failure?.code, message, field);
   }
 
   protected async renameList(event: Event, field: HTMLInputElement): Promise<void> {
     event.preventDefault();
     const name = clean(field.value);
     const problem = this.check(name);
-    if (problem !== null) return this.settingsProblem(errorText(problem), field);
+    if (problem !== null) return this.settingsProblem('list', problem, errorText(problem), field);
     const outcome = await this.store()?.renameList(name);
-    this.settingsProblem(outcome === undefined ? null : this.why(outcome), field);
+    this.answered('list', outcome, field);
   }
 
   protected async addCategoryNamed(event: Event, field: HTMLInputElement): Promise<void> {
     event.preventDefault();
     const name = clean(field.value);
     const problem = this.check(name);
-    if (problem !== null) {
-      this.settingsError.set(errorText(problem));
-      return field.focus();
-    }
+    if (problem !== null) return this.settingsProblem('new', problem, errorText(problem), field);
     const outcome = await this.store()?.addCategory(name);
-    this.settingsError.set(outcome === undefined ? null : this.why(outcome));
+    this.answered('new', outcome, field);
     if (outcome?.ok) field.value = '';
     field.focus();
   }
@@ -440,10 +439,10 @@ export class ListPage {
     event.preventDefault();
     const name = clean(field.value);
     const problem = this.check(name);
-    if (problem !== null) return this.settingsProblem(errorText(problem), field);
+    if (problem !== null) return this.settingsProblem(category.id, problem, errorText(problem), field);
     if (name === category.name) return this.settingsError.set(null);
     const outcome = await this.store()?.renameCategory(category.id, name);
-    this.settingsProblem(outcome === undefined ? null : this.why(outcome), field);
+    this.answered(category.id, outcome, field);
   }
 
   protected async deleteCategory(category: Category): Promise<void> {

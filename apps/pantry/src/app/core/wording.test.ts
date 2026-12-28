@@ -1,6 +1,18 @@
 import { ERROR_CODES, LIMITS } from '@rebuild/pantry-contract';
 import { describe, expect, it } from 'vitest';
-import { errorText, said, waitText } from './wording';
+import { errorText, fieldAtFault, said, waitText } from './wording';
+
+describe('fieldAtFault', () => {
+  it('names the field only for a failure about what was typed', () => {
+    expect(fieldAtFault('name_required')).toBe('name');
+    expect(fieldAtFault('name_too_long')).toBe('name');
+    expect(fieldAtFault('name_taken')).toBe('name');
+    expect(fieldAtFault('note_too_long')).toBe('note');
+    for (const code of ['offline', 'rate_limited', 'list_full', 'server_error', undefined] as const) {
+      expect(fieldAtFault(code), String(code)).toBeNull();
+    }
+  });
+});
 
 describe('errorText', () => {
   it('has a sentence for every code the API can send, and for the two the page adds', () => {

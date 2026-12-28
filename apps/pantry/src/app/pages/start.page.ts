@@ -3,15 +3,18 @@ import { Router } from '@angular/router';
 import { clean, LIMITS, textLength } from '@rebuild/pantry-contract';
 import type { Failure } from '../core/api';
 import { LIST_PATH } from '../core/link';
+import { takeMark } from '../core/once';
 import { LOCAL_STORE, PANTRY_API } from '../core/providers';
 import { forget, forgetAll, readRecent } from '../core/recent';
 import { SAMPLE } from '../core/sample';
-import { errorText, waitText, type FailureCode } from '../core/wording';
+import { errorText, fieldAtFault, waitText, type FailureCode } from '../core/wording';
+import { ThemeChoiceComponent } from '../ui/theme-choice.component';
 
 /** The first page: name a list, try a sample, or go back to a list this browser has opened. */
 @Component({
   selector: 'pantry-start-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [ThemeChoiceComponent],
   template: `
     <main class="page">
       <h1 #heading tabindex="-1">Pantry</h1>
@@ -22,7 +25,7 @@ import { errorText, waitText, type FailureCode } from '../core/wording';
           <label for="list-name">List name</label>
           <input
             #name id="list-name" type="text" autocomplete="off"
-            [attr.aria-invalid]="error() ? 'true' : null" [attr.aria-describedby]="error() ? 'list-name-error' : null"
+            [attr.aria-invalid]="error() && badName() ? 'true' : null" [attr.aria-describedby]="error() ? 'list-name-error' : null"
           />
           @if (error(); as message) {
             <p class="error" id="list-name-error">{{ message }}</p>
@@ -64,19 +67,9 @@ import { errorText, waitText, type FailureCode } from '../core/wording';
         </p>
         <p>The link is the only key to a list. Anyone who has it can read and change the list.</p>
       </section>
+
+      <pantry-theme-choice />
     </main>
-  `,
-  styles: `
-    .start { display: grid; gap: var(--space-4); max-width: 28rem; margin-bottom: var(--space-4); }
-    .field { display: grid; gap: var(--space-1); }
-    .error { margin: 0; color: var(--signal); font-size: var(--step--1); }
-    .status { min-height: 1.65em; color: var(--muted); font-size: var(--step--1); }
-    .recent { list-style: none; padding: 0; margin: 0 0 var(--space-4); }
-    .recent li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-2) 0; border-bottom: 1px solid var(--line); }
-    .recent a { overflow-wrap: anywhere; min-height: var(--target); display: inline-flex; align-items: center; }
-    .note { color: var(--muted); font-size: var(--step--1); }
-    section { margin-top: var(--space-6); }
-    .privacy p { max-width: var(--measure); }
   `,
 })
 export class StartPage {
@@ -90,11 +83,12 @@ export class StartPage {
   protected readonly working = signal(false);
   protected readonly progress = signal('');
   protected readonly error = signal<string | null>(null);
+  protected readonly badName = signal(false);
   private readonly heading = viewChild.required<ElementRef<HTMLElement>>('heading');
 
   constructor() {
     // Arriving here from "Delete this list": say that it worked, and give focus a place to land.
-    if ((globalThis.history?.state as { deleted?: unknown } | null)?.deleted === true) {
+    if (takeMark('deleted')) {
       this.progress.set('List deleted.');
       afterNextRender(() => this.heading().nativeElement.focus());
     }
@@ -114,6 +108,7 @@ export class StartPage {
 
   private show(code: FailureCode, retryAfter: number | null = null): void {
     this.error.set(code === 'rate_limited' ? `Too many new lists at once. ${waitText(retryAfter)}` : errorText(code));
+    this.badName.set(fieldAtFault(code) === 'name');
     this.progress.set('');
     this.nameField().nativeElement.focus();
   }

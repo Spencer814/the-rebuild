@@ -1,0 +1,8 @@
+# Headers for Pantry's page. The build copies this file next to index.html (project.json "assets"),
+# and Workers Static Assets applies it to every static file. /api/* answers carry their own headers (router.ts).
+# The page loads only files from its own address: scripts, one stylesheet, three fonts, and fetch to /api/.
+/*
+  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'self'; img-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+  Referrer-Policy: no-referrer
+  X-Content-Type-Options: nosniff
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()

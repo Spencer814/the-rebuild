@@ -14,7 +14,7 @@ const ERROR_TEXT: Record<FailureCode, string> = {
   list_full: `This list is full. A list holds up to ${LIMITS.itemsPerList} items. Remove some to add more.`,
   too_many_categories: `A list holds up to ${LIMITS.categoriesPerList} categories. Delete one to add another.`,
   name_taken: 'This list already has a category with that name.',
-  order_mismatch: 'The list changed on another device. It has been reloaded; try the move again.',
+  order_mismatch: 'The list changed somewhere else. It has been reloaded; try the move again.',
   rate_limited: 'Too many changes at once. Wait a moment, then try again.',
   daily_cap: 'Pantry has reached its limit for new changes today. You can still read your list. Try again tomorrow.',
   too_large: 'That is too much text to save at once.',
@@ -22,6 +22,12 @@ const ERROR_TEXT: Record<FailureCode, string> = {
   offline: 'No connection. Your change was not saved.',
   unexpected: 'Something went wrong and your change was not saved. Try again.',
 };
+
+/** The field a failure is about, or null when it is not about what was typed (no connection, a limit). */
+export function fieldAtFault(code: FailureCode | undefined): 'name' | 'note' | null {
+  if (code === 'note_too_long') return 'note';
+  return code === 'name_required' || code === 'name_too_long' || code === 'name_taken' ? 'name' : null;
+}
 
 export function errorText(code: FailureCode): string {
   return ERROR_TEXT[code];
@@ -56,6 +62,6 @@ export const said = {
   categoryDeleted: (name: string) => `Category ${name} deleted. Its items are now in ${NO_CATEGORY}.`,
   linkCopied: () => 'Link copied.',
   linkNotCopied: () => 'The link could not be copied. Copy it from the address bar.',
-  updated: () => 'List updated with changes from another device.',
+  updated: () => 'List updated with changes made somewhere else.',
   notSaved: (what: string, why: string) => `${what} was not saved. ${why}`,
 };

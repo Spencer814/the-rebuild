@@ -1,0 +1,100 @@
+{
+  "name": "pantry",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "apps/pantry/src",
+  "projectType": "application",
+  "prefix": "pantry",
+  "tags": [
+    "app:pantry",
+    "type:web"
+  ],
+  "implicitDependencies": ["ui-tokens"],
+  "targets": {
+    "build": {
+      "executor": "@angular/build:application",
+      "outputs": [
+        "{options.outputPath.base}"
+      ],
+      "options": {
+        "outputPath": {
+          "base": "dist/apps/pantry",
+          "browser": ""
+        },
+        "browser": "apps/pantry/src/main.ts",
+        "index": "apps/pantry/src/index.html",
+        "tsConfig": "apps/pantry/tsconfig.app.json",
+        "styles": [
+          "apps/pantry/src/styles.css"
+        ],
+        "assets": [
+          {
+            "glob": "_headers",
+            "input": "apps/pantry/public",
+            "output": "."
+          },
+          {
+            "glob": "theme.js",
+            "input": "apps/pantry/public",
+            "output": "."
+          }
+        ]
+      },
+      "configurations": {
+        "production": {
+          "outputHashing": "all",
+          "optimization": {
+            "scripts": true,
+            "styles": {
+              "minify": true,
+              "inlineCritical": false
+            },
+            "fonts": false
+          },
+          "budgets": [
+            {
+              "type": "initial",
+              "maximumWarning": "700kB",
+              "maximumError": "800kB"
+            },
+            {
+              "type": "anyComponentStyle",
+              "maximumWarning": "4kB",
+              "maximumError": "8kB"
+            }
+          ]
+        },
+        "development": {
+          "optimization": false,
+          "extractLicenses": false,
+          "sourceMap": true
+        }
+      },
+      "defaultConfiguration": "production"
+    },
+    "serve": {
+      "executor": "@angular/build:dev-server",
+      "options": {
+        "proxyConfig": "apps/pantry/proxy.conf.json",
+        "port": 4410
+      },
+      "configurations": {
+        "production": {
+          "buildTarget": "pantry:build:production"
+        },
+        "development": {
+          "buildTarget": "pantry:build:development"
+        }
+      },
+      "defaultConfiguration": "development"
+    },
+    "typecheck": {
+      "command": "ngc -p apps/pantry/tsconfig.app.json --noEmit"
+    },
+    "test": {
+      "command": "vitest run --root apps/pantry"
+    },
+    "lint": {
+      "command": "eslint apps/pantry"
+    }
+  }
+}

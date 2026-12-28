@@ -10,6 +10,8 @@
 h1 { font-size: var(--step-5); letter-spacing: -0.02em; margin-bottom: var(--space-3); }
 h2 { font-size: var(--step-3); margin-bottom: var(--space-3); }
 h1:focus-visible { outline-offset: 6px; }
+/* Names people type can be long and unbroken. */
+h2, .status, pantry-confirm-dialog p { overflow-wrap: anywhere; }
 .lede { font-size: var(--step-2); max-width: var(--measure); }
 
 label { font-size: var(--step--1); font-weight: 600; }
@@ -24,6 +26,8 @@ select {
   background: var(--surface);
   color: var(--text);
 }
+/* WebKit ignores min-height on a native select but honors height. */
+select { height: var(--target); }
 input[aria-invalid='true'] { border-color: var(--signal); border-width: 2px; }
 
 .btn {
@@ -67,3 +71,91 @@ input[aria-invalid='true'] { border-color: var(--signal); border-width: 2px; }
   .btn, input[type='text'], select { border-color: ButtonText; }
   .btn[aria-disabled='true'] { color: GrayText; border-color: GrayText; }
 }
+
+/* One section per component. They are here, not in the components, so the page needs no
+   inline styles and its Content Security Policy can say style-src 'self'. */
+
+/* pantry-confirm-dialog */
+pantry-confirm-dialog .confirm {
+  max-width: min(28rem, calc(100vw - 2rem));
+  padding: var(--space-5);
+  border: 1px solid var(--control);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow);
+}
+pantry-confirm-dialog .confirm::backdrop { background: rgb(0 0 0 / 0.55); }
+pantry-confirm-dialog h2 { font-size: var(--step-3); margin-bottom: var(--space-3); }
+pantry-confirm-dialog .actions { display: flex; flex-wrap: wrap; gap: var(--space-3); justify-content: flex-end; }
+
+/* pantry-item-row */
+pantry-item-row { display: block; padding: var(--space-3) 0; border-bottom: 1px solid var(--line); }
+pantry-item-row .row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-2) var(--space-4); align-items: center; }
+pantry-item-row .tick { display: flex; align-items: center; gap: var(--space-3); min-height: var(--target); cursor: pointer; }
+pantry-item-row .tick input { flex: none; width: 1.5rem; height: 1.5rem; accent-color: var(--accent-fill); }
+pantry-item-row .name { overflow-wrap: anywhere; }
+pantry-item-row .name.done { text-decoration: line-through; color: var(--muted); }
+pantry-item-row .note { grid-column: 1; margin: 0 0 0 calc(1.5rem + var(--space-3)); color: var(--muted); font-size: var(--step--1); overflow-wrap: anywhere; }
+pantry-item-row .actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+pantry-item-row .row .actions { grid-column: 2; grid-row: 1; }
+pantry-item-row .edit { display: grid; gap: var(--space-3); }
+pantry-item-row .field { display: grid; gap: var(--space-1); }
+pantry-item-row .hint { color: var(--muted); font-size: var(--step--1); }
+pantry-item-row .error { margin: 0; color: var(--signal); font-size: var(--step--1); }
+@media (max-width: 34rem) {
+  pantry-item-row .row { grid-template-columns: minmax(0, 1fr); }
+  pantry-item-row .row .actions { grid-column: 1; grid-row: auto; }
+}
+
+/* pantry-status-line */
+pantry-status-line .status {
+  min-height: 1.65em;
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--step--1);
+}
+
+/* pantry-list-page */
+pantry-list-page .head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-3); }
+pantry-list-page h1 { overflow-wrap: anywhere; }
+pantry-list-page .key-note { padding: var(--space-4); border: 1px solid var(--accent-line); border-radius: var(--radius); background: var(--surface); max-width: var(--measure); }
+pantry-list-page .add { display: grid; gap: var(--space-1) var(--space-3); grid-template-columns: repeat(3, minmax(0, 1fr)) auto; margin: var(--space-4) 0 var(--space-5); padding: var(--space-4); border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+pantry-list-page .add h2 { grid-column: 1 / -1; font-size: var(--step-2); }
+pantry-list-page .field { display: grid; gap: var(--space-1); min-width: 0; }
+/* Labels, inputs and errors share rows, so an error under one field leaves the others in line. */
+pantry-list-page .add .field { grid-row: span 3; grid-template-rows: subgrid; }
+pantry-list-page .add > button { grid-column: 4; grid-row: 3; align-self: start; }
+pantry-list-page .hint { color: var(--muted); font-size: var(--step--1); }
+pantry-list-page .error { margin: 0; color: var(--signal); font-size: var(--step--1); }
+pantry-list-page .group { margin-top: var(--space-5); }
+pantry-list-page .group h2 { font-size: var(--step-3); }
+pantry-list-page .items, pantry-list-page .categories { list-style: none; margin: 0; padding: 0; }
+pantry-list-page .empty { color: var(--muted); }
+pantry-list-page .bulk { margin-top: var(--space-5); }
+pantry-list-page .settings { margin-top: var(--space-6); padding: var(--space-4); border: 1px solid var(--line); border-radius: var(--radius); }
+pantry-list-page .settings summary { min-height: var(--target); display: flex; align-items: center; cursor: pointer; font-weight: 600; }
+pantry-list-page .settings h3 { font-size: var(--step-2); margin: var(--space-5) 0 var(--space-2); }
+pantry-list-page .inline { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: end; margin: var(--space-3) 0; }
+pantry-list-page .inline .field { flex: 1 1 12rem; }
+@media (max-width: 44rem) {
+  pantry-list-page .add { grid-template-columns: minmax(0, 1fr); row-gap: var(--space-3); }
+  pantry-list-page .add .field { grid-row: auto; grid-template-rows: none; }
+  pantry-list-page .add > button { grid-column: auto; grid-row: auto; }
+}
+
+/* pantry-start-page */
+pantry-start-page .start { display: grid; gap: var(--space-4); max-width: 28rem; margin-bottom: var(--space-4); }
+pantry-start-page .field { display: grid; gap: var(--space-1); }
+pantry-start-page .error { margin: 0; color: var(--signal); font-size: var(--step--1); }
+pantry-start-page .status { min-height: 1.65em; color: var(--muted); font-size: var(--step--1); }
+pantry-start-page .recent { list-style: none; padding: 0; margin: 0 0 var(--space-4); }
+pantry-start-page .recent li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-2) 0; border-bottom: 1px solid var(--line); }
+pantry-start-page .recent a { overflow-wrap: anywhere; min-height: var(--target); display: inline-flex; align-items: center; }
+pantry-start-page .note { color: var(--muted); font-size: var(--step--1); }
+pantry-start-page section { margin-top: var(--space-6); }
+pantry-start-page .privacy p { max-width: var(--measure); }
+
+/* pantry-theme-choice */
+pantry-theme-choice .theme { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); margin: var(--space-6) 0 0; }
+pantry-theme-choice select { width: auto; }

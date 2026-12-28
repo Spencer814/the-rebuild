@@ -17,20 +17,6 @@ import { ChangeDetectionStrategy, Component, ElementRef, input, viewChild } from
       </form>
     </dialog>
   `,
-  styles: `
-    .confirm {
-      max-width: min(28rem, calc(100vw - 2rem));
-      padding: var(--space-5);
-      border: 1px solid var(--control);
-      border-radius: var(--radius);
-      background: var(--surface);
-      color: var(--text);
-      box-shadow: var(--shadow);
-    }
-    .confirm::backdrop { background: rgb(0 0 0 / 0.55); }
-    h2 { font-size: var(--step-3); margin-bottom: var(--space-3); }
-    .actions { display: flex; flex-wrap: wrap; gap: var(--space-3); justify-content: flex-end; }
-  `,
 })
 export class ConfirmDialogComponent {
   /** Unique on the page: it names the dialog's heading. */

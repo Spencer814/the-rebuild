@@ -219,7 +219,7 @@ describe('ListStore', () => {
     await store.settle();
     expect(api.getList).toHaveBeenCalledTimes(2);
     expect(names(store)).toEqual(['Milk']);
-    expect(store.said().text).toBe('List updated with changes from another device.');
+    expect(store.said().text).toBe('List updated with changes made somewhere else.');
 
     await store.settle();
     expect(api.getList).toHaveBeenCalledTimes(2); // nothing owed any more
