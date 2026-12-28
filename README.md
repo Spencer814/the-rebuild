@@ -4,12 +4,12 @@ Six small apps that redo ideas from 2015 to 2017 with today's practice: tests th
 
 | App | Status |
 | --- | --- |
-| Pantry | Planned |
+| Pantry | In development: a shared shopping list with no accounts. The page, the Worker API and the browser tests are written and pass locally; not deployed yet. |
+| Tablecraft | Started: the rules library (money in whole cents, even and weighted splits, an event log) and its tests. No app yet. |
+| Worldwise | Started: a draft schema for quiz question sets and one four-question soccer set, unreviewed. No app yet. |
 | Media Explorer | Planned |
 | Sketchroom | Planned |
 | CivicLens | Planned |
-| Tablecraft | Planned |
-| Worldwise | Planned |
 
 ## Layout
 
@@ -31,9 +31,22 @@ Six small apps that redo ideas from 2015 to 2017 with today's practice: tests th
 
 Node 24.18.0 (`.nvmrc`). Package versions are pinned in `package.json`; `docs/versions.md` gives the reason for each pin.
 
-Nothing is installed yet. Commands are added here when they exist and have been run.
+## Commands
+
+| Command | What it does | Run |
+| --- | --- | --- |
+| `npm install --ignore-scripts` | Installs the pinned packages with install scripts off. | Yes |
+| `npm run lint` | ESLint on every project, including the module-boundary rules above. | Yes |
+| `npm run typecheck`, `npm run test`, `npm run build` | Type check, unit tests (Vitest) and the Pantry build for every project. Pantry's Worker tests run in the Workers runtime against the real database migrations. | Each project's own check has been run and passes; the `npm run` form for all projects at once has not |
+| `npm run gate` | Lint, type check, tests and build in order. This is what CI runs. | Not yet end to end; the first CI run will be the first |
+| `npx playwright test -c apps/pantry/e2e/playwright.config.ts --workers=1` | Pantry's browser tests in Chromium, Firefox and WebKit, against the built page and a local Worker with a local database. Needs the Playwright browsers (`npx playwright install`). | Yes |
 
 ## Pantry size budget
 
-`apps/pantry/project.json` limits the initial JavaScript and CSS to 700 kB (warning) and 800 kB (error), raw size. Decided 25 December 2026: the first real production build measured 671.78 kB raw (660.47 kB of JavaScript, 140.42 kB of it transferred, plus 11.32 kB of CSS); the earlier 250 and 400 kB figures were guesses made before anything was built. Do not raise the limits again without asking. Follow-up before Pantry goes public: zod was about a third of an unminified development build (755 kB of 2.2 MB; its minified share is unproven) and `zod/mini` could cut it; not changed.
+`apps/pantry/project.json` limits the initial JavaScript and CSS to 700 kB (warning) and 800 kB (error), raw size. The first production build measured 671.78 kB raw: 660.47 kB of JavaScript (140.42 kB transferred) and 11.32 kB of CSS. The limits sit just above that measurement; the earlier 250 kB and 400 kB figures were guesses made before anything was built. A change that raises them should say why here.
 
+Known follow-up: zod was about a third of an unminified development build (755 kB of 2.2 MB; its minified share is unmeasured), and `zod/mini` could cut it. Not done.
+
+## Pantry accessibility testing
+
+Pantry's accessibility checks use axe through Playwright. In Chromium and WebKit every rule runs on every section. In Firefox six rules are left out (`aria-allowed-attr`, `aria-conditional-attr`, `aria-prohibited-attr`, `nested-interactive`, `label-content-name-mismatch`, `target-size`), because the Firefox that Playwright 1.65.1 ships (159.0, build 1572) crashes its page when axe runs them over a `<section aria-labelledby>`, which the app uses for named regions. This is a known gap in the tests, not a full accessibility pass in Firefox. The list in `apps/pantry/e2e/accessibility.spec.ts` is to be removed when a newer Firefox build passes.

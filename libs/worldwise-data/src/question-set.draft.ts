@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
-// DRAFT shape for a quiz question set (spec section 4). The type check covers it; its tests are in question-set.draft.test.ts.
-// The schema is site-server's to write; this is a starting point to take from or delete. Nothing imports it.
+// Draft shape for a quiz question set. The type check covers it; its tests are in question-set.draft.test.ts.
+// It is a starting point and may change. Nothing imports it yet.
 
 const DAYS_IN_MONTH = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
 

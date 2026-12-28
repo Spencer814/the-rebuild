@@ -7,7 +7,7 @@ import { addCategory, addItem, itemNames, send, startList, statusLine, tabTo } f
  * content process signal 11) when axe runs any of these six rules over a `<section aria-labelledby>`, which this
  * app uses for named regions. On Firefox they are left out; Chromium and WebKit run every rule on every section,
  * and Firefox still runs all the other rules and the unique-id check. The three-line probe is
- * SITE-ORCH/saved-runs/firefox-axe-section-probe.spec.ts: remove this list when a newer build passes it.
+ * a page with one `<section aria-labelledby>` and a heading, scanned by axe: remove this list when a newer build passes it.
  */
 const FIREFOX_CRASHING_RULES = [
   'aria-allowed-attr', 'aria-conditional-attr', 'aria-prohibited-attr', 'nested-interactive', 'label-content-name-mismatch', 'target-size',
