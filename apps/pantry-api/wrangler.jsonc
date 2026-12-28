@@ -16,7 +16,7 @@
       "binding": "DB",
       "database_name": "pantry",
       // Placeholder. Create the database with `wrangler d1 create pantry` and put its id here before the first deploy.
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "bd626f2c-2269-491a-86b3-856e2b987b11",
       "migrations_dir": "migrations"
     }
   ],
