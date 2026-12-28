@@ -1,0 +1,12 @@
+{
+  "name": "worldwise-data",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/worldwise-data/src",
+  "projectType": "library",
+  "tags": ["app:worldwise", "type:rules"],
+  "targets": {
+    "typecheck": { "command": "tsc -p libs/worldwise-data/tsconfig.json" },
+    "test": { "command": "vitest run --root libs/worldwise-data" },
+    "lint": { "command": "eslint libs/worldwise-data" }
+  }
+}
