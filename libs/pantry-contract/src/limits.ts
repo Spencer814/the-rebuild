@@ -5,6 +5,8 @@ export const LIMITS = {
   itemsPerList: 200,
   categoriesPerList: 20,
   bodyBytes: 4096,
+  /** The order route carries up to `itemsPerList` ids of 36 characters each (about 7.9 KB), so it has a larger body limit. */
+  orderBodyBytes: 8192,
   /** Days a list is kept after it was last used. */
   keepDays: 30,
 } as const;

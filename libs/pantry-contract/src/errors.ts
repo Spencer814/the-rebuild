@@ -15,6 +15,7 @@ export const ERROR_CODES = [
   'rate_limited',
   'daily_cap',
   'too_large',
+  'server_error',
 ] as const;
 
 export const ErrorCode = z.enum(ERROR_CODES);
@@ -46,4 +47,5 @@ export const STATUS: Record<ErrorCode, number> = {
   rate_limited: 429,
   daily_cap: 429,
   too_large: 413,
+  server_error: 500,
 };
