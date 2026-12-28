@@ -1,0 +1,12 @@
+{
+  "name": "tablecraft-rules",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/tablecraft-rules/src",
+  "projectType": "library",
+  "tags": ["app:tablecraft", "type:rules"],
+  "targets": {
+    "typecheck": { "command": "tsc -p libs/tablecraft-rules/tsconfig.json" },
+    "test": { "command": "vitest run --root libs/tablecraft-rules" },
+    "lint": { "command": "eslint libs/tablecraft-rules" }
+  }
+}
