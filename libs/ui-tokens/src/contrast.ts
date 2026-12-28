@@ -9,9 +9,9 @@ export interface Color {
 
 export function parseColor(input: string): Color {
   const text = input.trim().toLowerCase();
-  const hex = /^#([0-9a-f]{3}|[0-9a-f]{6})$/.exec(text);
-  if (hex) {
-    const digits = hex[1].length === 3 ? [...hex[1]].map((d) => d + d).join('') : hex[1];
+  const hex = /^#([0-9a-f]{3}|[0-9a-f]{6})$/.exec(text)?.[1];
+  if (hex !== undefined) {
+    const digits = hex.length === 3 ? [...hex].map((d) => d + d).join('') : hex;
     const part = (at: number) => parseInt(digits.slice(at, at + 2), 16);
     return { r: part(0), g: part(2), b: part(4), a: 1 };
   }
@@ -35,6 +35,6 @@ export function contrast(first: string, second: string): number {
   const a = parseColor(first);
   const b = parseColor(second);
   if (a.a !== 1 || b.a !== 1) throw new Error(`Contrast needs opaque colors: ${first}, ${second}`);
-  const [light, dark] = [luminance(a), luminance(b)].sort((x, y) => y - x);
-  return (light + 0.05) / (dark + 0.05);
+  const [one, two] = [luminance(a), luminance(b)];
+  return (Math.max(one, two) + 0.05) / (Math.min(one, two) + 0.05);
 }

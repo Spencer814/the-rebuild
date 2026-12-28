@@ -9,10 +9,10 @@ type Tokens = Record<string, string>;
 /** The declarations between the markers of the block called `name`. */
 function block(name: string): Tokens {
   const end = name.startsWith('more:') ? '/more' : '/palette';
-  const found = new RegExp(`/\\* ${name} \\*/([\\s\\S]*?)/\\* ${end} \\*/`).exec(css);
-  if (!found) throw new Error(`No block called ${name} in tokens.css`);
+  const found = new RegExp(`/\\* ${name} \\*/([\\s\\S]*?)/\\* ${end} \\*/`).exec(css)?.[1];
+  if (found === undefined) throw new Error(`No block called ${name} in tokens.css`);
   const tokens: Tokens = {};
-  for (const [, key, value] of found[1].matchAll(/(--[a-z0-9-]+|color-scheme):\s*([^;]+);/g)) tokens[key] = value.trim();
+  for (const [, key = '', value = ''] of found.matchAll(/(--[a-z0-9-]+|color-scheme):\s*([^;]+);/g)) tokens[key] = value.trim();
   return tokens;
 }
 
@@ -49,7 +49,8 @@ function lowest(tokens: Tokens, pairs: [string, string[]][]): { pair: string; ra
   let worst = { pair: '', ratio: Infinity };
   for (const [front, backs] of pairs) {
     for (const back of backs) {
-      const ratio = contrast(tokens[front], tokens[back]);
+      // A missing token is an empty string, which contrast() refuses.
+      const ratio = contrast(tokens[front] ?? '', tokens[back] ?? '');
       if (ratio < worst.ratio) worst = { pair: `${front} on ${back}`, ratio };
     }
   }
